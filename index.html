@@ -1173,6 +1173,13 @@
     let activeStreamUrl = DEFAULT_STREAM_URL;
     directStreamLink.href = activeStreamUrl;
     audio.volume = volumeSlider.value;
+    const isIosDevice =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    if (isIosDevice && volumeSlider.closest(".volume-row")) {
+      volumeSlider.closest(".volume-row").style.display = "none";
+    }
     let isPlaying = false;
     let lastKnownTrackKey = "";
     let lastKnownArtUrl = DEFAULT_COVER_ART;
