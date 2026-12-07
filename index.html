@@ -472,12 +472,49 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .dsr-show-card.is-live {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 16px rgba(255, 255, 255, 0.35);
+      transform: translateX(2px);
     }
 
     .dsr-show-name {
       font-weight: 700;
       color: #f4f4f5;
       font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dsr-show-live-tag {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 77, 94, 0.2);
+      border: 1px solid #ff6b7a;
+      color: #ff8b97;
+    }
+
+    .dsr-show-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff4d5e;
+      animation: pulse 1.5s infinite;
+    }
+
+    .dsr-show-card.is-live .dsr-show-live-tag {
+      display: inline-flex;
     }
 
     .dsr-show-days {
@@ -490,6 +527,7 @@
       font-weight: 700;
       color: #e4e4e7;
       white-space: nowrap;
+      text-align: right;
     }
 
     .dsr-history-item {
@@ -663,7 +701,7 @@
 
     <!-- Main 3-Column Bandcamp Content -->
     <main class="main-grid">
-      
+
       <!-- Column 1: Player Controls & Track Info -->
       <div>
         <div class="stream-title">Doom Stew Radio</div>
@@ -714,7 +752,7 @@
       <aside class="sidebar">
         <h2>Doom Stew Records</h2>
         <div class="location">Independent Record Label</div>
-        
+
         <a class="bandcamp-cta" href="https://doomstewrecords.com" target="_blank" rel="noopener">
           Visit Bandcamp Store
         </a>
@@ -730,7 +768,7 @@
       </aside>
 
     </main>
-  
+
     <!-- Footer with Schedule, About, Terms & Auto-Updating Copyright Year -->
     <div>
       <footer class="footer">
@@ -823,38 +861,187 @@
 
     // =========================================================
     // SCHEDULE, ABOUT, TERMS & SONG HISTORY POPUP MODALS
+    // Days: 0 = Sun, 1 = Mon, 2 = Tue, 3 = Wed, 4 = Thu, 5 = Fri, 6 = Sat
+    // Set STATION_TIMEZONE = null to use the listener's local browser clock,
+    // or set e.g. "America/Los_Angeles" to lock to station time.
     // =========================================================
+    const STATION_TIMEZONE = "America/Los_Angeles";
+
     const SHOW_SCHEDULE = [
-      { name: "Flatline FM",      days: "Daily",           hours: "2:00 AM – 6:00 AM",  bg: "#1e1b4b", border: "#818cf8" },
-      { name: "Mourning Rot",     days: "Mon – Fri",       hours: "6:00 AM – 10:00 AM", bg: "#3f1224", border: "#f43f5e" },
-      { name: "Total Bangover",   days: "Sat – Sun",       hours: "6:00 AM – 10:00 AM", bg: "#451a03", border: "#f59e0b" },
-      { name: "Crate Digger",     days: "Mon – Sat",       hours: "10:00 AM – 12:00 PM",bg: "#064e3b", border: "#34d399" },
-      { name: "Hair of the Dog",  days: "Sunday",          hours: "10:00 AM – 12:00 PM",bg: "#3b2f10", border: "#eab308" },
-      { name: "Face Melter",      days: "Mon – Fri",       hours: "12:00 PM – 3:00 PM", bg: "#500724", border: "#fb7185" },
-      { name: "Industrial Grind", days: "Mon–Fri / Sat",   hours: "3–6 PM / 10 PM–2 AM",bg: "#27272a", border: "#a1a1aa" },
-      { name: "Psychodaze",       days: "Saturday",        hours: "12:00 PM – 6:00 PM", bg: "#3b0764", border: "#c084fc" },
-      { name: "Sludge Sundae",    days: "Sunday",          hours: "12:00 PM – 6:00 PM", bg: "#1a2e05", border: "#a3e635" },
-      { name: "Riff Ritual",      days: "Daily",           hours: "6:00 PM – 10:00 PM", bg: "#431407", border: "#fb923c" },
-      { name: "Death Rattle",     days: "Mon – Fri",       hours: "10:00 PM – 2:00 AM", bg: "#18181b", border: "#ef4444" },
-      { name: "Last Rites",       days: "Sunday",          hours: "10:00 PM – 2:00 AM", bg: "#0f172a", border: "#38bdf8" }
+      {
+        name: "Flatline FM",
+        daysLabel: "Daily",
+        hoursLabel: "2:00 AM – 6:00 AM",
+        bg: "#1e1b4b",
+        border: "#818cf8",
+        slots: [{ days: [0, 1, 2, 3, 4, 5, 6], start: "02:00", end: "06:00" }]
+      },
+      {
+        name: "Mourning Rot",
+        daysLabel: "Mon – Fri",
+        hoursLabel: "6:00 AM – 10:00 AM",
+        bg: "#3f1224",
+        border: "#f43f5e",
+        slots: [{ days: [1, 2, 3, 4, 5], start: "06:00", end: "10:00" }]
+      },
+      {
+        name: "Total Bangover",
+        daysLabel: "Sat – Sun",
+        hoursLabel: "6:00 AM – 10:00 AM",
+        bg: "#451a03",
+        border: "#f59e0b",
+        slots: [{ days: [0, 6], start: "06:00", end: "10:00" }]
+      },
+      {
+        name: "Crate Digger",
+        daysLabel: "Mon – Sat",
+        hoursLabel: "10:00 AM – 12:00 PM",
+        bg: "#064e3b",
+        border: "#34d399",
+        slots: [{ days: [1, 2, 3, 4, 5, 6], start: "10:00", end: "12:00" }]
+      },
+      {
+        name: "Hair of the Dog",
+        daysLabel: "Sunday",
+        hoursLabel: "10:00 AM – 12:00 PM",
+        bg: "#3b2f10",
+        border: "#eab308",
+        slots: [{ days: [0], start: "10:00", end: "12:00" }]
+      },
+      {
+        name: "Face Melter",
+        daysLabel: "Mon – Fri",
+        hoursLabel: "12:00 PM – 3:00 PM",
+        bg: "#500724",
+        border: "#fb7185",
+        slots: [{ days: [1, 2, 3, 4, 5], start: "12:00", end: "15:00" }]
+      },
+      {
+        name: "Industrial Grind",
+        daysLabel: "Mon–Fri / Sat",
+        hoursLabel: "3–6 PM / 10 PM–2 AM",
+        bg: "#27272a",
+        border: "#a1a1aa",
+        slots: [
+          { days: [1, 2, 3, 4, 5], start: "15:00", end: "18:00" },
+          { days: [6], start: "22:00", end: "02:00" }
+        ]
+      },
+      {
+        name: "Psychodaze",
+        daysLabel: "Saturday",
+        hoursLabel: "12:00 PM – 6:00 PM",
+        bg: "#3b0764",
+        border: "#c084fc",
+        slots: [{ days: [6], start: "12:00", end: "18:00" }]
+      },
+      {
+        name: "Sludge Sundae",
+        daysLabel: "Sunday",
+        hoursLabel: "12:00 PM – 6:00 PM",
+        bg: "#1a2e05",
+        border: "#a3e635",
+        slots: [{ days: [0], start: "12:00", end: "18:00" }]
+      },
+      {
+        name: "Riff Ritual",
+        daysLabel: "Daily",
+        hoursLabel: "6:00 PM – 10:00 PM",
+        bg: "#431407",
+        border: "#fb923c",
+        slots: [{ days: [0, 1, 2, 3, 4, 5, 6], start: "18:00", end: "22:00" }]
+      },
+      {
+        name: "Death Rattle",
+        daysLabel: "Mon – Fri",
+        hoursLabel: "10:00 PM – 2:00 AM",
+        bg: "#18181b",
+        border: "#ef4444",
+        slots: [{ days: [1, 2, 3, 4, 5], start: "22:00", end: "02:00" }]
+      },
+      {
+        name: "Last Rites",
+        daysLabel: "Sunday",
+        hoursLabel: "10:00 PM – 2:00 AM",
+        bg: "#0f172a",
+        border: "#38bdf8",
+        slots: [{ days: [0], start: "22:00", end: "02:00" }]
+      }
     ];
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function getClockParts(now = new Date(), timeZone = STATION_TIMEZONE) {
+      if (!timeZone) {
+        return { day: now.getDay(), minutes: now.getHours() * 60 + now.getMinutes() };
+      }
+      const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(now);
+
+      const wd = parts.find((p) => p.type === "weekday")?.value;
+      let hr = Number(parts.find((p) => p.type === "hour")?.value || 0);
+      if (hr === 24) hr = 0;
+      const min = Number(parts.find((p) => p.type === "minute")?.value || 0);
+
+      return {
+        day: weekdayMap[wd] ?? now.getDay(),
+        minutes: hr * 60 + min
+      };
+    }
+
+    function isShowLiveNow(show, clock) {
+      if (!Array.isArray(show.slots)) return false;
+      const { day, minutes: curMin } = clock;
+      const prevDay = (day + 6) % 7;
+
+      return show.slots.some((slot) => {
+        const startMin = toMinutes(slot.start);
+        const endMin = toMinutes(slot.end);
+        if (endMin > startMin) {
+          return slot.days.includes(day) && curMin >= startMin && curMin < endMin;
+        }
+        const activeTonight = slot.days.includes(day) && curMin >= startMin;
+        const activeFromPrevDay = slot.days.includes(prevDay) && curMin < endMin;
+        return activeTonight || activeFromPrevDay;
+      });
+    }
+
+    function buildScheduleHtml(now = new Date()) {
+      const clock = getClockParts(now);
+      return `
+        <div class="dsr-schedule-list">
+          ${SHOW_SCHEDULE.map((s) => {
+            const live = isShowLiveNow(s, clock);
+            return `
+              <div class="dsr-show-card ${live ? "is-live" : ""}" style="background:${s.bg};border:1px solid ${s.border};border-left:4px solid ${s.border};">
+                <div>
+                  <div class="dsr-show-name">
+                    <span>${s.name}</span>
+                    <span class="dsr-show-live-tag"><span class="dsr-show-live-dot"></span>LIVE</span>
+                  </div>
+                  <div class="dsr-show-days">${s.daysLabel}</div>
+                </div>
+                <div class="dsr-show-hours">${s.hoursLabel}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
 
     const DSR_MODAL_PAGES = {
       schedule: {
         title: "Doom Stew Radio — Weekly Schedule",
-        body: `
-          <div class="dsr-schedule-list">
-            ${SHOW_SCHEDULE.map(s => `
-              <div class="dsr-show-card" style="background:${s.bg};border:1px solid ${s.border};border-left:4px solid ${s.border};">
-                <div>
-                  <div class="dsr-show-name">${s.name}</div>
-                  <div class="dsr-show-days">${s.days}</div>
-                </div>
-                <div class="dsr-show-hours">${s.hours}</div>
-              </div>
-            `).join("")}
-          </div>
-        `
+        body: ""
       },
       about: {
         title: "About Doom Stew Radio",
@@ -897,7 +1084,7 @@
 
       return `
         <div class="dsr-schedule-list">
-          ${historyList.slice(0, 15).map(entry => {
+          ${historyList.slice(0, 15).map((entry) => {
             const { artist, song } = parseAzuraSong(entry.song);
             const rawArt = entry?.song?.art || "";
             const art = (!rawArt || rawArt.includes("generic_song")) ? DEFAULT_COVER_ART : rawArt;
@@ -918,8 +1105,16 @@
       `;
     }
 
+    function refreshOpenScheduleHighlight() {
+      if (dsrModal.style.display === "flex" && dsrModalTitle.textContent === DSR_MODAL_PAGES.schedule.title) {
+        dsrModalBody.innerHTML = buildScheduleHtml(new Date());
+      }
+    }
+
     function openDsrModal(key) {
-      if (key === "history") {
+      if (key === "schedule") {
+        DSR_MODAL_PAGES.schedule.body = buildScheduleHtml(new Date());
+      } else if (key === "history") {
         DSR_MODAL_PAGES.history.body = buildHistoryHtml(latestSongHistory);
       }
       const page = DSR_MODAL_PAGES[key];
@@ -928,6 +1123,8 @@
       dsrModalBody.innerHTML = page.body;
       dsrModal.style.display = "flex";
     }
+
+    setInterval(refreshOpenScheduleHighlight, 60000);
 
     document.getElementById("dsrModalClose").addEventListener("click", () => {
       dsrModal.style.display = "none";
@@ -980,7 +1177,6 @@
     let lastKnownTrackKey = "";
     let lastKnownArtUrl = DEFAULT_COVER_ART;
 
-    // Decode HTML entities and strip accidental file extensions
     function normalizeMetadataText(raw) {
       if (!raw) return "";
       const decoderEl = document.createElement("textarea");
@@ -1008,7 +1204,6 @@
         return { artist: "", song: "Doom Stew Radio — Live" };
       }
 
-      // Split "Artist - Song" if AzuraCast combined them into text/title
       const spacedParts = fallbackRaw.split(/\s+[-–—]\s+/);
       if (spacedParts.length >= 2) {
         return {
@@ -1021,7 +1216,6 @@
     }
 
     function updateCoverArt(artUrl) {
-      // Ignore AzuraCast's generic default placeholder image so logo.webp stays intact
       const isGenericPlaceholder = !artUrl || artUrl.includes("generic_song");
       const targetArt = isGenericPlaceholder ? DEFAULT_COVER_ART : artUrl;
 
@@ -1035,13 +1229,30 @@
       coverArtImg.src = targetArt;
     }
 
+    function updateLiveBadge(isOnline) {
+      liveBadge.classList.toggle("on-air", Boolean(isOnline));
+      liveBadge.classList.toggle("off-air", !isOnline);
+      liveBadgeText.textContent = isOnline ? "ON AIR" : "OFF AIR";
+    }
+
     function renderAzuraMetadata(payload) {
       if (!payload) return;
+
+      updateLiveBadge(Boolean(payload.is_online ?? true));
+
+      const listenUrl = payload?.station?.listen_url;
+      if (listenUrl) {
+        activeStreamUrl = listenUrl;
+        directStreamLink.href = listenUrl;
+      }
+
+      if (Array.isArray(payload.song_history)) {
+        latestSongHistory = payload.song_history;
+      }
 
       const songObj = payload?.now_playing?.song || null;
       const { artist, song } = parseAzuraSong(songObj);
 
-      // Ignore empty metadata flashes once a real track is already displayed
       if (!artist && (!song || song === "Doom Stew Radio — Live") && lastKnownTrackKey) {
         return;
       }
@@ -1058,113 +1269,49 @@
       updateCoverArt(songObj?.art || "");
     }
 
-    function setOnAirState(isOnline, payload) {
-      if (isOnline) {
-        const isLiveDj = Boolean(payload?.live?.is_live);
-        const streamerName = normalizeMetadataText(payload?.live?.streamer_name);
-
-        liveBadge.classList.remove("off-air");
-        liveBadge.classList.add("on-air");
-        liveBadgeText.textContent = isLiveDj ? "LIVE DJ • ON AIR" : "ON AIR • 24/7 LIVE";
-        nowPlayingLabel.textContent = isLiveDj && streamerName
-          ? `Live DJ: ${streamerName}`
-          : "Now Playing";
-
-        renderAzuraMetadata(payload);
-      } else {
-        liveBadge.classList.remove("on-air");
-        liveBadge.classList.add("off-air");
-        liveBadgeText.textContent = "OFF AIR";
-        nowPlayingLabel.textContent = "Now Playing";
-        updateCoverArt(DEFAULT_COVER_ART);
-
-        if (!isPlaying) {
-          lastKnownTrackKey = "";
-          trackTitle.textContent = "Station Currently Off Air";
-          trackArtist.textContent = "";
+    async function fetchNowPlaying() {
+      try {
+        const res = await fetch(NOW_PLAYING_API_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderAzuraMetadata(data);
+      } catch (_) {
+        if (!lastKnownTrackKey) {
+          updateLiveBadge(false);
         }
       }
     }
 
-    playBtn.addEventListener("click", () => {
+    function setPlayButtonState(playing) {
+      isPlaying = playing;
+      playBtn.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+      nowPlayingLabel.textContent = playing ? "Live Stream" : "Now Playing";
+    }
+
+    playBtn.addEventListener("click", async () => {
       if (!isPlaying) {
-        audio.src = activeStreamUrl + "?nocache=" + Date.now();
-        if (!lastKnownTrackKey) {
-          trackTitle.textContent = "Connecting to stream...";
-          trackArtist.textContent = "";
+        try {
+          audio.src = `${activeStreamUrl}?t=${Date.now()}`;
+          await audio.play();
+          setPlayButtonState(true);
+          fetchNowPlaying();
+        } catch (_) {
+          setPlayButtonState(false);
         }
-        audio.play()
-          .then(() => {
-            isPlaying = true;
-            playBtn.innerHTML = "&#10074;&#10074;";
-            fetchNowPlaying();
-          })
-          .catch((err) => {
-            if (!lastKnownTrackKey) {
-              trackTitle.textContent = "Stream Currently Off Air";
-              trackArtist.textContent = "";
-            }
-            console.error(err);
-          });
       } else {
         audio.pause();
-        audio.src = "";
-        isPlaying = false;
-        playBtn.innerHTML = "&#9654;";
+        audio.removeAttribute("src");
+        audio.load();
+        setPlayButtonState(false);
       }
     });
 
-    volumeSlider.addEventListener("input", (e) => {
-      audio.volume = e.target.value;
+    volumeSlider.addEventListener("input", () => {
+      audio.volume = Number(volumeSlider.value);
     });
-
-    let failedPolls = 0;
-
-    async function fetchNowPlaying() {
-      if (!NOW_PLAYING_API_URL) return;
-      try {
-        const res = await fetch(NOW_PLAYING_API_URL + "?_=" + Date.now(), {
-          cache: "no-store"
-        });
-        if (!res.ok) throw new Error("AzuraCast API unreachable");
-
-        const data = await res.json();
-
-        if (Array.isArray(data?.song_history)) {
-          latestSongHistory = data.song_history;
-          if (dsrModal.style.display === "flex" && dsrModalTitle.textContent.includes("Recently Played")) {
-            dsrModalBody.innerHTML = buildHistoryHtml(latestSongHistory);
-          }
-        }
-
-        // Automatically sync the stream URL from AzuraCast's station config if provided
-        const apiListenUrl = data?.station?.listen_url;
-        if (apiListenUrl && apiListenUrl.startsWith("https://")) {
-          activeStreamUrl = apiListenUrl;
-          directStreamLink.href = activeStreamUrl;
-        }
-
-        const isOnline = Boolean(data?.is_online || data?.now_playing?.song);
-        if (isOnline) {
-          failedPolls = 0;
-          setOnAirState(true, data);
-        } else {
-          failedPolls++;
-          if (failedPolls >= 3) {
-            setOnAirState(false, null);
-          }
-        }
-      } catch (e) {
-        failedPolls++;
-        if (failedPolls >= 3) {
-          setOnAirState(false, null);
-        }
-      }
-    }
 
     fetchNowPlaying();
-    setInterval(fetchNowPlaying, 8000);
+    setInterval(fetchNowPlaying, 15000);
   </script>
-
 </body>
 </html>
