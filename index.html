@@ -987,15 +987,6 @@
         hour12: false
       }).formatToParts(now);
 
-      function getStationTzLabel(now = new Date(), timeZone = STATION_TIMEZONE) {
-  if (!timeZone) return "Local Time";
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    timeZoneName: "short"
-  }).formatToParts(now);
-  return parts.find((p) => p.type === "timeZoneName")?.value || "PT";
-}
-
       const wd = parts.find((p) => p.type === "weekday")?.value;
       let hr = Number(parts.find((p) => p.type === "hour")?.value || 0);
       if (hr === 24) hr = 0;
@@ -1049,7 +1040,7 @@
 
     const DSR_MODAL_PAGES = {
       schedule: {
-        title: "Doom Stew Radio — Weekly Schedule",
+        title: "Doom Stew Radio — Weekly Schedule (PST)",
         body: ""
       },
       about: {
@@ -1120,12 +1111,9 @@
       }
     }
 
-   function openDsrModal(key) {
+    function openDsrModal(key) {
       if (key === "schedule") {
-        const now = new Date();
-        const tzLabel = getStationTzLabel(now);
-        DSR_MODAL_PAGES.schedule.title = `Doom Stew Radio — Weekly Schedule (${tzLabel})`;
-        DSR_MODAL_PAGES.schedule.body = buildScheduleHtml(now);
+        DSR_MODAL_PAGES.schedule.body = buildScheduleHtml(new Date());
       } else if (key === "history") {
         DSR_MODAL_PAGES.history.body = buildHistoryHtml(latestSongHistory);
       }
@@ -1135,8 +1123,6 @@
       dsrModalBody.innerHTML = page.body;
       dsrModal.style.display = "flex";
     }
-
-    
 
     setInterval(refreshOpenScheduleHighlight, 60000);
 
