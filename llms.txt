@@ -1,10 +1,18 @@
 # Doom Stew Radio
 
-> Independent 24/7 underground internet radio station by Doom Stew Records broadcasting doom, sludge, stoner rock, thrash, death metal, industrial, darkwave, and late-night drone.
+> Independent 24/7 underground internet radio station by Doom Stew Records broadcasting from San Francisco, CA (Pacific Time) with doom, sludge, stoner rock, thrash, death metal, industrial, darkwave, and late-night drone.
+
+## Station Info
+- **Location:** San Francisco, CA, United States
+- **Schedule Timezone:** Pacific Time (`America/Los_Angeles`)
+- **Format:** 24/7 continuous internet radio powered by AzuraCast
+- **Licensing:** Features Doom Stew Records releases, independent artist submissions, and cleared Creative Commons / public domain works.
+- **Contact:** info@doomstew.com
 
 ## Stream & Links
-- [Live Web Player](https://radio.doomstew.com/): Browser player with live track metadata, cover art, and weekly schedule.
-- [Direct Audio Stream (MP3)](https://stream.doomstew.com/listen/doom_stew_radio/radio.mp3): 24/7 Icecast/AzuraCast audio stream.
+- [Live Web Player](https://radio.doomstew.com/): Browser player with live track metadata, cover art, song history, and weekly schedule.
+- [Direct Audio Stream (MP3)](https://stream.doomstew.com/listen/doom_stew_radio/radio.mp3): 24/7 AzuraCast MP3 audio stream.
+- [Now Playing API (JSON)](https://stream.doomstew.com/api/nowplaying/doom_stew_radio): Live station status, current track, and song history feed.
 - [Doom Stew Records Bandcamp](https://doomstewrecords.com): Official digital releases, cassettes, vinyl, and merch.
 - [Artist Radio Submissions](https://forms.gle/BbKPBGE2ncka4Xh59): Independent artist submission form for airplay consideration.
 
